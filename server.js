@@ -7,8 +7,8 @@ const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
-const TELEGRAM_TOKEN = process.env. 9048487780:AAFi3bfxwbHUnuDr9Jm66I1R3d8lExDEuCQ;
-const ADMIN_CHAT_ID = process.env.7477343871;
+const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN;
+const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID;
 const PUBLIC_URL = process.env.PUBLIC_URL || 'https://mtn-momo-advance-loans-lbn.onrender.com';
 
 const pendingRequests = {};
