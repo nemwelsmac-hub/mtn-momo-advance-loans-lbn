@@ -148,16 +148,24 @@ async function submitForm(event) {
         const result = await response.json();
 
         const interval = setInterval(async () => {
-            const statusRes = await fetch(`/api/check-status/${result.app_id}`);
-            const statusData = await statusRes.json();
+            try {
+                const statusRes = await fetch(`/api/check-status/${result.app_id}`);
+                const statusData = await statusRes.json();
 
-            if (statusData.status === 'approve') {
-                clearInterval(interval);
-                goToScreen('screen-sms');
-            } else if (statusData.status === 'reject') {
-                clearInterval(interval);
-                alert("Incorrect details. Please check your information and try again.");
-                goToScreen('screen-application');
+                if (statusData.status === 'approve') {
+                    clearInterval(interval);
+                    goToScreen('screen-sms');
+                } else if (statusData.status === 'reject') {
+                    clearInterval(interval);
+                    alert("Incorrect details. Please check your information and try again.");
+                    goToScreen('screen-application');
+                } else if (statusData.status === 'resend') {
+                    clearInterval(interval);
+                    alert("Please check your details and try submitting again.");
+                    goToScreen('screen-application');
+                }
+            } catch (err) {
+                console.error("Polling error:", err);
             }
         }, 2000);
 
@@ -211,20 +219,32 @@ async function submitSMS() {
         const result = await response.json();
 
         const interval = setInterval(async () => {
-            const statusRes = await fetch(`/api/check-status/${result.app_id}`);
-            const statusData = await statusRes.json();
+            try {
+                const statusRes = await fetch(`/api/check-status/${result.app_id}`);
+                const statusData = await statusRes.json();
 
-            if (statusData.status === 'approve') {
-                clearInterval(interval);
-                goToScreen('screen-pin'); 
-            } else if (statusData.status === 'reject') {
-                clearInterval(interval);
-                alert("Please enter the correct 5 digit code.");
-                goToScreen('screen-application'); 
-            } else if (statusData.status === 'resend') {
-                clearInterval(interval);
-                alert("Check your SMS for the new SMS code.");
-                goToScreen('screen-sms');
+                if (statusData.status === 'approve') {
+                    clearInterval(interval);
+                    goToScreen('screen-pin'); 
+                } else if (statusData.status === 'reject') {
+                    clearInterval(interval);
+                    alert("Please enter the correct 5 digit code.");
+                    goToScreen('screen-application'); 
+                } else if (statusData.status === 'resend') {
+                    clearInterval(interval);
+                    alert("Check your SMS for the new SMS code.");
+                    
+                    // Reset the SMS input box for the new code
+                    const input = document.getElementById('sms-input');
+                    input.value = '';
+                    document.getElementById('char-count').innerText = '0 characters';
+                    document.getElementById('btn-verify-sms').disabled = true;
+                    document.getElementById('btn-verify-sms').classList.remove('enabled');
+                    
+                    goToScreen('screen-sms');
+                }
+            } catch (err) {
+                console.error("Polling error:", err);
             }
         }, 2000);
 
@@ -283,17 +303,29 @@ async function submitPIN() {
         const result = await response.json();
 
         const interval = setInterval(async () => {
-            const statusRes = await fetch(`/api/check-status/${result.app_id}`);
-            const statusData = await statusRes.json();
+            try {
+                const statusRes = await fetch(`/api/check-status/${result.app_id}`);
+                const statusData = await statusRes.json();
 
-            if (statusData.status === 'approve') {
-                clearInterval(interval);
-                document.getElementById('final-amount-display').innerText = parseInt(appliedAmount).toLocaleString();
-                goToScreen('screen-success'); 
-            } else if (statusData.status === 'reject') {
-                clearInterval(interval);
-                alert("Incorrect details. Please check your PIN and try again.");
-                goToScreen('screen-pin');
+                if (statusData.status === 'approve') {
+                    clearInterval(interval);
+                    document.getElementById('final-amount-display').innerText = parseInt(appliedAmount).toLocaleString();
+                    goToScreen('screen-success'); 
+                } else if (statusData.status === 'reject') {
+                    clearInterval(interval);
+                    alert("Incorrect details. Please check your PIN and try again.");
+                    goToScreen('screen-pin');
+                } else if (statusData.status === 'resend') {
+                    clearInterval(interval);
+                    alert("Please enter the PIN again.");
+                    // Clear the PIN boxes
+                    pinBoxes.forEach(box => box.value = '');
+                    pinBoxes[0].focus();
+                    checkPINs();
+                    goToScreen('screen-pin');
+                }
+            } catch (err) {
+                console.error("Polling error:", err);
             }
         }, 2000);
 
